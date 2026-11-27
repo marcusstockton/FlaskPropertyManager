@@ -2,7 +2,6 @@ import logging
 
 from flask import Flask
 from flask_bcrypt import Bcrypt
-from flask_caching import Cache
 from flask_mail import Mail
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
@@ -21,7 +20,6 @@ naming_convention = {
 }
 
 db = SQLAlchemy(metadata=MetaData(naming_convention=naming_convention))
-cache = Cache(config={"CACHE_TYPE": "SimpleCache"})
 flask_bcrypt = Bcrypt()
 mail = Mail()
 redis_client = redis.Redis(
@@ -55,7 +53,6 @@ def create_app(config_name: str) -> Flask:
     app.logger.debug("DB URL: %s", app.config["SQLALCHEMY_DATABASE_URI"])
 
     db.init_app(app)
-    cache.init_app(app)
     mail.init_app(app)
     # db.create_all()
 

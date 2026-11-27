@@ -41,9 +41,11 @@ services:
     depends_on:
       flask_db:
         condition: service_healthy
+      redis_cache:
+        condition: service_healthy
     environment:
       - PROPERTYMANAGER_ENV=dev # prod, dev, test
-      - DATABASE_URL=postgresql://postgres:postgres@flask_db:5432/postgres
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@flask_db:5432/postgres
     networks:
     - api
     - db

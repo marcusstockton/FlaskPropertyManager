@@ -182,7 +182,6 @@ Test a CORS preflight request:
 ## Project ideas
 
 - Add caching to autocomplete endpoints (AddressSearchList)
-- Replace Flask-Caching with Redis caching
 - Add tenant deposit scheme tracking:
     - Scheme
     - Deposit amount
@@ -191,3 +190,32 @@ Test a CORS preflight request:
     - Track rent payments
     - Add rent payment history against tenants
     - Add deposit scheme information to tenant records
+
+## TODOs
+
+- [ ] Enforce resource ownership checks consistently across endpoints.
+  - Derive the acting user from the validated token and verify portfolio ownership before reading or changing its properties and tenants.
+  - Apply the same checks to property images and tenant documents; require authentication on every document route.
+  - Restrict user profile reads and updates to the account owner or an administrator.
+  - Add tests proving one user cannot access or modify another user's records.
+- [ ] Remove credentials and tokens from logs, and require a configured `SECRET_KEY` outside development and testing.
+  - Stop logging raw JWTs, database URLs, or external request URLs that contain API keys.
+  - Read secrets from environment or a secret manager, and fail startup in production when required secrets are missing.
+  - Keep sensitive values redacted in error and diagnostic logs.
+- [ ] Complete property update and delete endpoints, and improve API error handling.
+  - Implement the unfinished handlers in `PropertyItem`; validate input and confirm ownership before changing records.
+  - Return appropriate HTTP status codes for validation, missing records, and database failures.
+  - Replace bare or overly broad exception handlers with specific exceptions, and avoid returning success responses when persistence fails.
+- [ ] Fix database error handling and timestamp defaults.
+  - Catch `sqlalchemy.exc.IntegrityError` in tenant services rather than the SQLite-specific exception.
+  - Roll back failed transactions and map expected constraint violations to a useful client error.
+  - Generate `created_date` and `updated_date` at insert/update time with callable or database-side defaults, not at module import.
+- [ ] Restore and expand authentication and authorization tests; align CI's Python versions with the Docker image.
+  - Replace the commented-out tests in `app/test/test_auth.py` with active login, logout, invalid-token, expired-token, and password-reset tests.
+  - Add coverage for ownership checks, unauthenticated document routes, and failed database writes.
+  - Test the same Python version used by Docker, or define a supported-version matrix and run it in CI.
+- [ ] Improve build and dependency reproducibility.
+  - Copy `requirements.txt` and install dependencies before copying application source to improve Docker layer caching.
+  - Pin the Redis image instead of using `latest`, and keep runtime and test-only dependencies clearly separated.
+  - Convert `requirements.txt` to UTF-8 and use a lock/constraints file for repeatable builds.
+  - Use a Python base image compatible with the PostgreSQL driver wheels, or explicitly install the Alpine build dependencies required by that driver.

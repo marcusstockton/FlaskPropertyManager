@@ -22,7 +22,7 @@ class LocalDev(Config):
     """
 
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = "postgresql://postgres:postgres@localhost:5432/postgres"
+    SQLALCHEMY_DATABASE_URI = "postgresql+psycopg2://postgres:postgres@localhost:5432/postgres"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
 
